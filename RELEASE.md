@@ -11,13 +11,11 @@ path, integrity and file list.
 ## Prepare the candidate
 
 1. Start from the reviewed commit and a clean checkout.
-2. For the November Node security response, confirm the official fixed Node
-   release and update `.nvmrc` before the final release validation. A package
-   does not embed the Node executable; republishing alone does not patch a
-   consumer's Node runtime.
+2. Use the Node version pinned in `.nvmrc` and record the npm version.
+   Consumers must update their Node runtime separately.
 3. Check the exact candidate against the official registry immediately before
-   publication (replace 0.1.6 with the final candidate):
-   `npm view ez-clean-kit@0.1.6 version --registry=https://registry.npmjs.org/`.
+   publication. Substitute the version from package.json for VERSION:
+   `npm view ez-clean-kit@VERSION version --registry=https://registry.npmjs.org/`.
    Also retrieve the full history with
    `npm view ez-clean-kit versions --json --registry=https://registry.npmjs.org/`.
    Stop if the candidate exists under any tag or in that history. Proceed only
@@ -48,8 +46,21 @@ required 2FA interaction. Do not rebuild or silently change the artifact between
 validation and publication. Record the commit, Node/npm versions, package
 version, tarball integrity and published dist-tag.
 
-After publication, compare registry version/integrity, install the exact released
-version in a fresh consumer, and rerun the consumer checks. Review downstream
+## Verify the published version
+
+1. Compare the registry version, latest tag and SHA-512 integrity with the
+   approved candidate. Fetch the exact tarball from the official registry and
+   compare its bytes with the approved tarball.
+2. In a new project with an empty npm cache, install the exact published version
+   from the official registry with `--ignore-scripts --omit=dev`. Copy
+   `scripts/package-consumer.cjs` into that project and run it with Node.
+   Repeat the strict TypeScript consumer check from `scripts/verify-package.cjs`.
+3. Link the release record to the exact source commit, its Node CI run and the
+   post-publication verification results. Use an annotated `vVERSION` tag.
+   Check README version references and pin release-specific source links to
+   that tag or commit.
+
+Review downstream
 dependency updates separately. An npm version cannot be overwritten.
 
 CI has no automatic publish job. This preparation neither publishes the
